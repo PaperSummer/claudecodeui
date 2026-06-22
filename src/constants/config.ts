@@ -5,6 +5,12 @@
 export const IS_PLATFORM = import.meta.env.VITE_IS_PLATFORM === 'true';
 
 /**
+ * Environment Flag: Is Capacitor
+ * Indicates if the app is running as a Capacitor native app (Android/iOS).
+ */
+export const IS_CAPACITOR = import.meta.env.VITE_IS_CAPACITOR === 'true';
+
+/**
  * For empty shell instances where no project is provided,
  * we use a default project object to ensure the shell can still function.
  * This prevents errors related to missing project data.
