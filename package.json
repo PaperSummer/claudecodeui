@@ -123,7 +123,6 @@
   "dependencies": {
     "@anthropic-ai/claude-agent-sdk": "^0.3.165",
     "@capacitor/android": "^7.6.7",
-    "@capacitor/cli": "^7.6.7",
     "@capacitor/core": "^7.6.7",
     "@capacitor/preferences": "^7.0.4",
     "@codemirror/lang-css": "^6.3.1",
@@ -224,7 +223,8 @@
     "tsx": "^4.21.0",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.56.1",
-    "vite": "^7.0.4"
+    "vite": "^7.0.4",
+    "@capacitor/cli": "^7.6.7"
   },
   "lint-staged": {
     "src/**/*.{ts,tsx,js,jsx}": "eslint",
