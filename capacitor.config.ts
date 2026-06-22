@@ -5,6 +5,7 @@ const config: CapacitorConfig = {
   appName: 'CloudCLI',
   webDir: 'dist',
   server: {
+    androidScheme: 'http',
     allowNavigation: ['*'],
     cleartext: true,
   },
