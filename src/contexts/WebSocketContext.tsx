@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '../components/auth/context/AuthContext';
 import { IS_PLATFORM } from '../constants/config';
+import { isCapacitor, getBaseUrl } from '../utils/backendUrl';
 
 /**
  * One frame received from the chat websocket. The server guarantees every
@@ -52,6 +53,17 @@ export const useWebSocket = () => {
 };
 
 const buildWebSocketUrl = (token: string | null) => {
+  // Capacitor mode: use configured backend URL
+  if (isCapacitor()) {
+    const base = getBaseUrl();
+    if (!base) return null;
+    const protocol = base.startsWith('https') ? 'wss:' : 'ws:';
+    const host = base.replace(/^https?:\/\//, '');
+    if (!token) return null;
+    return `${protocol}//${host}/ws?token=${encodeURIComponent(token)}`;
+  }
+
+  // Non-Capacitor mode: use window.location
   const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
   if (IS_PLATFORM) return `${protocol}//${window.location.host}/ws`; // Platform mode: Use same domain as the page (goes through proxy)
   if (!token) return null;
