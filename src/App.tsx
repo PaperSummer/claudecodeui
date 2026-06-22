@@ -9,6 +9,9 @@ import { WebSocketProvider } from './contexts/WebSocketContext';
 import { PluginsProvider } from './contexts/PluginsContext';
 import AppContent from './components/app/AppContent';
 import i18n from './i18n/config.js';
+import { useState, useEffect } from 'react';
+import { initBaseUrlFromStorage, getBaseUrl, isCapacitor } from './utils/backendUrl';
+import ConnectionSetup from './components/mobile/ConnectionSetup';
 
 const DEPLOYMENT_ASSET_DIRECTORIES = new Set(['assets', 'static', 'icons', 'images']);
 
@@ -102,7 +105,55 @@ function detectRouterBasename() {
 
 export default function App() {
   const routerBasename = detectRouterBasename();
+  const [isInitializing, setIsInitializing] = useState(isCapacitor());
+  const [hasBackendUrl, setHasBackendUrl] = useState(false);
 
+  useEffect(() => {
+    if (!isCapacitor()) {
+      setIsInitializing(false);
+      return;
+    }
+
+    initBaseUrlFromStorage().then(() => {
+      const url = getBaseUrl();
+      setHasBackendUrl(!!url);
+      setIsInitializing(false);
+    });
+  }, []);
+
+  // Capacitor 初始化中 — 显示加载屏
+  if (isInitializing) {
+    return (
+      <div style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        minHeight: '100vh',
+        backgroundColor: '#0d1117',
+        color: '#c9d1d9',
+        fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+      }}>
+        <h1 style={{ fontSize: '28px', color: '#58a6ff', marginBottom: '16px' }}>
+          CloudCLI
+        </h1>
+        <p style={{ color: '#8b949e' }}>初始化中...</p>
+      </div>
+    );
+  }
+
+  // Capacitor 模式但未配置后端地址 — 显示连接设置
+  if (isCapacitor() && !hasBackendUrl) {
+    return (
+      <ConnectionSetup
+        onConnected={() => {
+          setHasBackendUrl(true);
+        }}
+      />
+    );
+  }
+
+  // 正常渲染主应用
   return (
     <I18nextProvider i18n={i18n}>
       <ThemeProvider>
