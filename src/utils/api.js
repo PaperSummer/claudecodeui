@@ -18,6 +18,8 @@ const prefixUrl = (url) => {
 
 // Utility function for authenticated API calls
 export const authenticatedFetch = (url, options = {}) => {
+  // Apply base URL prefix for Capacitor mode
+  const fullUrl = prefixUrl(url);
   const token = localStorage.getItem('auth-token');
 
   const defaultHeaders = {};
@@ -31,7 +33,7 @@ export const authenticatedFetch = (url, options = {}) => {
     defaultHeaders['Authorization'] = `Bearer ${token}`;
   }
 
-  return fetch(url, {
+  return fetch(fullUrl, {
     ...options,
     headers: {
       ...defaultHeaders,
