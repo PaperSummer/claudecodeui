@@ -10,11 +10,19 @@ export default function ConnectionSetup({ onConnected }: ConnectionSetupProps) {
   const [status, setStatus] = useState<'idle' | 'testing' | 'success' | 'error'>('idle');
   const [errorMsg, setErrorMsg] = useState('');
 
+  const ensureProtocol = (input: string) => {
+    const trimmed = input.replace(/\/+$/, '');
+    if (!trimmed.startsWith('http://') && !trimmed.startsWith('https://')) {
+      return `http://${trimmed}`;
+    }
+    return trimmed;
+  };
+
   const handleTestConnection = async () => {
     setStatus('testing');
     setErrorMsg('');
     try {
-      const testUrl = url.replace(/\/+$/, '');
+      const testUrl = ensureProtocol(url);
       const resp = await fetch(`${testUrl}/health`, {
         signal: AbortSignal.timeout(5000),
       });
@@ -35,7 +43,7 @@ export default function ConnectionSetup({ onConnected }: ConnectionSetupProps) {
     setStatus('testing');
     setErrorMsg('');
     try {
-      const testUrl = url.replace(/\/+$/, '');
+      const testUrl = ensureProtocol(url);
       const resp = await fetch(`${testUrl}/health`, {
         signal: AbortSignal.timeout(5000),
       });
