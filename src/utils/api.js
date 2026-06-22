@@ -7,6 +7,8 @@ import { getBaseUrl, isCapacitor } from "./backendUrl";
  */
 const prefixUrl = (url) => {
   if (!isCapacitor()) return url; // browser mode — use relative URLs
+  // Already an absolute URL — return as-is (prevents double-prepend)
+  if (url.startsWith('http://') || url.startsWith('https://')) return url;
   let base = getBaseUrl();
   if (!base) return url;
   // Ensure protocol prefix (default to http if missing)
