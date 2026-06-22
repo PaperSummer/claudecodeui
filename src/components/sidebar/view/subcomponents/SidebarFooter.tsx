@@ -2,6 +2,7 @@ import { Settings, ArrowUpCircle, Bug } from 'lucide-react';
 import type { TFunction } from 'i18next';
 import { IS_PLATFORM } from '../../../../constants/config';
 import type { ReleaseInfo } from '../../../../types/sharedTypes';
+import ConnectionStatus from '../../../mobile/ConnectionStatus';
 
 const GITHUB_ISSUES_URL = 'https://github.com/siteboon/claudecodeui/issues/new';
 const GITHUB_REPO_URL = 'https://github.com/siteboon/claudecodeui';
@@ -181,6 +182,9 @@ export default function SidebarFooter({
           <span className="text-sm font-medium text-foreground">{t('actions.settings')}</span>
         </button>
       </div>
+
+      {/* Mobile connection status — Capacitor only */}
+      <ConnectionStatus />
     </div>
   );
 }
