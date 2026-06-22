@@ -207,18 +207,27 @@ export function normalizedToChatMessages(messages: NormalizedMessage[]): ChatMes
           break;
         }
 
-        const content = formatToolResultContent(msg.content || '');
-        if (!content.trim()) {
+        // Errors should still be shown standalone so the user sees them
+        // immediately rather than waiting for a paired tool_use.
+        if (msg.isError) {
+          const content = formatToolResultContent(msg.content || '');
+          if (content.trim()) {
+            converted.push({
+              type: 'error',
+              content,
+              timestamp: msg.timestamp,
+              toolId: msg.toolId,
+              ...sharedMetadata,
+            });
+          }
           break;
         }
 
-        converted.push({
-          type: msg.isError ? 'error' : 'assistant',
-          content,
-          timestamp: msg.timestamp,
-          toolId: msg.toolId,
-          ...sharedMetadata,
-        });
+        // Non-error tool_results are not rendered as standalone messages
+        // during streaming. They are cached in toolResultMap (first pass)
+        // and attached to their paired tool_use when it arrives. This
+        // prevents a transient flash of raw tool output (e.g. file content
+        // from the Read tool) that disappears after refreshFromServer.
         break;
       }
 
