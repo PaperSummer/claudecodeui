@@ -23,18 +23,28 @@ export default function ConnectionSetup({ onConnected }: ConnectionSetupProps) {
     setErrorMsg('');
     try {
       const testUrl = ensureProtocol(url);
-      const resp = await fetch(`${testUrl}/health`, {
-        signal: AbortSignal.timeout(5000),
-      });
-      if (resp.ok) {
-        setStatus('success');
-      } else {
-        setStatus('error');
-        setErrorMsg(`服务器返回状态码 ${resp.status}`);
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000);
+      try {
+        const resp = await fetch(`${testUrl}/health`, {
+          signal: controller.signal,
+        });
+        clearTimeout(timeoutId);
+        if (resp.ok) {
+          setStatus('success');
+        } else {
+          setStatus('error');
+          setErrorMsg(`服务器返回状态码 ${resp.status}`);
+        }
+      } catch (fetchErr) {
+        clearTimeout(timeoutId);
+        throw fetchErr;
       }
     } catch (err) {
+      const msg = err instanceof Error ? err.message : '连接失败';
       setStatus('error');
-      setErrorMsg(err instanceof Error ? err.message : '连接失败');
+      // Show more detail for network errors
+      setErrorMsg(msg.includes('abort') ? '连接超时' : msg);
     }
   };
 
@@ -44,16 +54,25 @@ export default function ConnectionSetup({ onConnected }: ConnectionSetupProps) {
     setErrorMsg('');
     try {
       const testUrl = ensureProtocol(url);
-      const resp = await fetch(`${testUrl}/health`, {
-        signal: AbortSignal.timeout(5000),
-      });
-      if (!resp.ok) throw new Error(`服务器返回状态码 ${resp.status}`);
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000);
+      try {
+        const resp = await fetch(`${testUrl}/health`, {
+          signal: controller.signal,
+        });
+        clearTimeout(timeoutId);
+        if (!resp.ok) throw new Error(`服务器返回状态码 ${resp.status}`);
+      } catch (fetchErr) {
+        clearTimeout(timeoutId);
+        throw fetchErr;
+      }
       await setBackendUrl(testUrl);
       setStatus('success');
       onConnected();
     } catch (err) {
+      const msg = err instanceof Error ? err.message : '连接失败';
       setStatus('error');
-      setErrorMsg(err instanceof Error ? err.message : '连接失败');
+      setErrorMsg(msg.includes('abort') ? '连接超时' : msg);
     }
   };
 
